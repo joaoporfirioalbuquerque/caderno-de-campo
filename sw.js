@@ -1,6 +1,6 @@
 // Service worker: a app abre e funciona sem rede (no campo).
-const V = 'caderno-202611250840';
-const SHELL = ['./', 'index.html', 'css/style.css?v=202611250840', 'js/boot.js?v=202611250840', 'vendor/lame.min.js', 'vendor/supabase.js',
+const V = 'caderno-202612152153';
+const SHELL = ['./', 'index.html', 'css/style.css?v=202612152153', 'js/boot.js?v=202612152153', 'vendor/lame.min.js', 'vendor/supabase.js',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'tiles' && k !== 'birdnet' && k !== 'guia').map(k => caches.delete(k))))); self.clients.claim(); });
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   // Supabase, meteorologia e geocodificação: sempre pela rede
   if (/supabase\.co|open-meteo\.com|nominatim/.test(u.host)) return;
   // Modelo BirdNET e TensorFlow: guardados de vez (grandes, mudam raramente)
-  if (u.origin === location.origin && (/\/models\//.test(u.pathname) || /tf\.min\.js$/.test(u.pathname) || /birdnet-worker\.js$/.test(u.pathname))) {
+  if (u.origin === location.origin && (/\/models\//.test(u.pathname) || /tf\.min\.js$/.test(u.pathname) || /birdnet-worker\.js$/.test(u.pathname) || /\/vendor\/sqljs\//.test(u.pathname))) {
     e.respondWith(caches.open('birdnet').then(c => c.match(e.request).then(r => r || fetch(e.request).then(n => { if (n.ok) c.put(e.request, n.clone()); return n; }))));
     return;
   }
